@@ -8,11 +8,12 @@ La app no guarda los teléfonos de los clientes ni manda nada después del ticke
 
 ## Qué hace la app
 
-- **Ticket.** El negocio escribe la cantidad, el concepto y el precio de cada producto. La app suma el total, pone el folio y la fecha, y arma el mensaje. El botón «Mandar por WhatsApp» abre el chat del cliente con el ticket escrito. Sin número, WhatsApp deja elegir el contacto. También hay un botón «Copiar ticket». Si un precio o una cantidad no es un número, la app marca el campo, dice cuál corregir y no deja mandar el ticket. Después de mandarlo, el aviso trae «Volver a abrir» por si hace falta abrir otra vez el mismo ticket.
+- **Ticket.** El negocio escribe la cantidad, el concepto y el precio de cada producto. Si configuró CLABE (`k`) o liga fija de cobro (`c`), elige «Ya pagó» (Efectivo, Tarjeta o Transferencia) o «Por cobrar» (con campo opcional de Abono); sin `k` ni `c`, la app conserva las tres pestañas clásicas sin controles de cobro ni Corte. La app suma el total, pone el folio y la fecha, y arma el mensaje. Si es «Por cobrar», el ticket suma la transferencia bancaria (SPEI) con CLABE, titular y Concepto: Ticket XXXX y, si hay liga fija, «O paga con tarjeta: <liga>» (en Stripe de monto abierto precarga lo que resta; el cliente todavía puede cambiarlo, así que conviene revisar el monto realmente recibido). El botón «Mandar por WhatsApp» abre el chat del cliente con el ticket escrito. Sin número, WhatsApp deja elegir el contacto. También hay un botón «Copiar ticket». Si un precio o una cantidad no es un número, la app marca el campo, dice cuál corregir y no deja mandar el ticket. Después de mandarlo, el aviso trae «Volver a abrir» por si hace falta abrir otra vez el mismo ticket.
+- **Corte.** Cuando la liga incluye `k` o `c`, la app guarda en el celular, por negocio, cada ticket que sale y cada cobro como movimiento con su fecha (folio, fecha y hora, total, movimientos de cobro, si se cobró y si pidió factura; nunca el teléfono ni el nombre del cliente). Muestra el total del día por forma de pago, la sección «Por cobrar» con botones «Recordar saldo», «Registrar abono» y «Marcar cobrado», una «Venta rápida» de mostrador con folio consecutivo, «Mandarme el corte» por WhatsApp como respaldo diario con todos los saldos abiertos y detalle por folio y movimiento, «Copiar para tu IA» (día o mes, para conciliar antes de la factura global) y «Descargar respaldo completo» en archivo JSON. Nunca borra ventas ni saldos abiertos en silencio; si llega a su tope, descarga el respaldo completo y limpia solo las ventas pagadas. Los saldos por cobrar se conservan.
 - **QR.** Un código QR grande con la liga para calificar, para el cliente que no da su número.
 - **Mi meta.** El dueño escribe su calificación, sus reseñas, la calificación que quiere y el promedio que espera de sus reseñas nuevas. La app le estima cuántas reseñas le faltan.
 - **Factura.** Si el negocio factura, el ticket puede preguntar «¿Necesitas factura?». El cliente manda su constancia de situación fiscal o sus datos (RFC, nombre, código postal y régimen) y la IA del dueño hace la factura. Cómo se hace: https://anotado.ai/factura/guia
-- **Ajustes.** Cambia el nombre, la liga, el regalo, el pie o la pregunta de factura, y entrega la liga nueva.
+- **Ajustes.** Cambia el nombre, la liga de reseñas, el regalo, el pie, la pregunta de factura y los datos de cobro a distancia (CLABE, titular y liga fija de cobro), y entrega la liga nueva.
 
 Así le llega el ticket al cliente:
 
@@ -52,8 +53,9 @@ La IA hace el trabajo y el dueño decide.
    - **El regalo para un amigo**, tres opciones y una cuarta sin regalo. Es un beneficio para un amigo del cliente, por ejemplo «10% en su primera compra con el código AMIGO10» o «un café de cortesía en su primera visita». Va en todos los tickets, califiquen o no.
    - **El pie del ticket**: la dirección, el horario o las dos cosas. El RFC solo si el dueño lo da; no lo busques ni lo inventes.
    - **La pregunta de factura**: sí o no. Si el negocio ya factura o quiere facturar, sí.
+   - **El cobro a distancia (opcional)**: si cobra encargos, pedidos o apartados por WhatsApp, pregúntale primero por su CLABE de 18 dígitos y titular (recibir una transferencia nacional no tiene comisión, con «Concepto: Ticket XXXX») y luego por su liga fija de cobro (Mercado Pago, Clip, Stripe o PayPal). Nunca inventes la CLABE ni la liga de cobro.
 3. Pídele al dueño su liga de reseñas. Abajo están los pasos para conseguirla y comprobarla.
-4. Arma la liga de la app y entrégala.
+4. Arma la liga de la app y entrégala. Para la guía completa de cobro con conector de Stripe o PayPal, factura y corte, consulta https://anotado.ai/negocio/guia
 
 No pidas contraseñas, cuentas ni archivos. No inventes la liga de reseñas ni datos del negocio: si no los encontraste, pregunta.
 
@@ -87,6 +89,9 @@ La app vive en `https://anotado.ai/tickets/app/`. Agrégale los datos del negoci
 | `g` | Regalo para un amigo | Opcional. Hasta 120 caracteres |
 | `p` | Pie del ticket: dirección, RFC u horario | Opcional. Hasta 120 caracteres |
 | `f` | Pregunta de factura | Opcional. `f=1` agrega «¿Necesitas factura? Mándanos tu constancia de situación fiscal o tu RFC, nombre, código postal y régimen.» Sin `f`, el ticket no pregunta |
+| `k` | CLABE interbancaria | Opcional. 18 dígitos sin espacios; la app valida su dígito de control y avisa en Ajustes si no coincide |
+| `t` | Titular de la cuenta | Opcional. Hasta 60 caracteres; se muestra junto a la CLABE para transferencia SPEI |
+| `c` | Liga fija de cobro | Opcional. Solo `https://`, sin espacios y hasta 500 caracteres (Mercado Pago, Clip, Stripe o PayPal). En Stripe (`buy.stripe.com`) fija `prefilled_amount` con lo que resta (el importe queda precargado; el cliente todavía puede cambiarlo; revisa el monto realmente recibido) |
 | `l` | Lada del país | Opcional. Si no va, es 52, México |
 
 Codifica cada valor con `encodeURIComponent`, como en el código de abajo. La liga de reseñas también se codifica, porque lleva `:` y `/`. La liga terminada va en un solo renglón, sin espacios ni letras con acento. Un nombre, regalo o pie más largo que su límite se recorta. Si la liga de reseñas no sirve (no empieza con `https://`, lleva espacios o pasa de 500 caracteres), la app abre en Ajustes con un aviso para que el dueño la pegue otra vez.
@@ -241,12 +246,12 @@ Reglas con el cliente:
 - La app no guarda su número ni le manda nada después del ticket.
 - Si pide no recibir mensajes, se respeta.
 
-## La factura
+## Cobro, factura y corte completo
 
-Para facturar por WhatsApp: si el cliente manda su constancia o sus datos, la IA del dueño hace la factura con esos datos y el ticket, y le devuelve el PDF y el XML para mandárselos. La guía está en https://anotado.ai/factura/guia
+Para facturar por WhatsApp y armar la app completa (cobro con liga o transferencia, conexión con Stripe o PayPal, consulta del pago a petición del dueño y factura con su autorización, y corte del mes para la factura global), consulta https://anotado.ai/negocio/guia y https://anotado.ai/factura/guia.
 
 ## Lo que viene
 
-El próximo viernes, Anotado.AI publica cómo cobrar por WhatsApp con una liga de pago y facturar en cuanto te pagan. Para recibirlo, suscríbete gratis en https://anotado.ai/suscribirse
+El próximo viernes te enseño a tener tu propia página y a dejar listo tu Perfil de Negocio en Google. Para recibirlo, suscríbete sin costo en https://www.anotado.ai/subscribe
 
-Guía de Anotado.AI, 20 de noviembre de 2026, con la factura del 27 de noviembre de 2026. Contacto: rafael@anotado.ai
+Guía de Anotado: IA para Negocios, actualizada el 3 de diciembre de 2026. Contacto: rafael@anotado.ai

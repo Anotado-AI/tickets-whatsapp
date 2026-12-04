@@ -22,6 +22,7 @@
 // nada a cambio de calificar y no se piden cinco estrellas. El regalo es para todos los clientes,
 // va separado del renglón de la reseña y el ticket dice que no hace falta calificar para usarlo.
 
+import { lineasCobro } from "./cobro.mjs";
 import { formatoCantidad, formatoFecha, formatoFolio, formatoPesos, leerCantidad, leerImporte, limpiarTexto } from "./formato.mjs";
 
 export const LIMITE_DESCRIPCION = 60;
@@ -107,8 +108,9 @@ export function renglonConcepto(c) {
  * @param {string} [datos.regalo] regalo para un amigo; va solo si existe
  * @param {string} [datos.resena] liga para calificar en Google
  * @param {boolean} [datos.factura] pregunta si necesita factura; va después del gracias
+ * @param {object} [datos.cobro]  { estado, forma, abono, clabe, titular, ligaCobro }; si es «por_cobrar», va después del total
  */
-export function armarMensaje({ negocio, folio, fecha, conceptos, pie, regalo, resena, factura }) {
+export function armarMensaje({ negocio, folio, fecha, conceptos, pie, regalo, resena, factura, cobro }) {
   const nombre = limpiarTexto(negocio, 40).replace(/\*/g, "");
   const lista = conceptosDelTicket(conceptos);
   const total = lista.reduce((suma, c) => suma + importeRenglon(c), 0);
@@ -117,8 +119,15 @@ export function armarMensaje({ negocio, folio, fecha, conceptos, pie, regalo, re
   lineas.push(`Ticket ${formatoFolio(folio)} · ${formatoFecha(fecha)}`, "");
   for (const c of lista) lineas.push(renglonConcepto(c));
   lineas.push(`*Total: ${formatoPesos(total)}*`);
+  const esPorCobrar = !!(cobro && (cobro.estado === "por_cobrar" || cobro.forma === "por_cobrar"));
+  const abono = esPorCobrar ? Math.max(0, Math.round(Number(cobro.abono) || 0)) : 0;
+  if (esPorCobrar && abono > 0 && abono < total) {
+    lineas.push(`Abonó ${formatoPesos(abono)} · *Resta ${formatoPesos(total - abono)}*`);
+  }
   const textoPie = limpiarTexto(pie, 120);
   if (textoPie) lineas.push(textoPie);
+  const bloqueCobro = esPorCobrar ? lineasCobro({ ...cobro, folio, totalCentavos: total, abonoCentavos: abono }) : [];
+  if (bloqueCobro.length) lineas.push("", ...bloqueCobro);
   lineas.push("", "Gracias por tu compra.");
   if (factura === true) lineas.push("", PREGUNTA_FACTURA);
   const textoRegalo = limpiarTexto(regalo, 120);
