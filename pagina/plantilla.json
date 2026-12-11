@@ -1,0 +1,60 @@
+{
+  "nombre": "Panadería San José",
+  "giro": "Panadería artesanal",
+  "ciudad": "Puebla, Pue.",
+  "frase": "Pan recién horneado cada mañana y pasteles de tres leches sobre pedido.",
+  "whatsapp": "222 000 0000",
+  "lada": "52",
+  "horario": "Lunes a sábado de 7:00 a 21:00, domingo de 8:00 a 14:00",
+  "festivos": [
+    {
+      "fecha": "2026-12-24",
+      "abre": "07:00",
+      "cierra": "18:00",
+      "cerrado": false
+    },
+    {
+      "fecha": "2026-12-25",
+      "abre": "",
+      "cierra": "",
+      "cerrado": true
+    },
+    {
+      "fecha": "2026-12-31",
+      "abre": "07:00",
+      "cierra": "18:00",
+      "cerrado": false
+    },
+    {
+      "fecha": "2027-01-01",
+      "abre": "",
+      "cierra": "",
+      "cerrado": true
+    }
+  ],
+  "direccion": "Calle del Horno s/n (dirección de ejemplo), Col. Centro, Puebla, Pue.",
+  "ligaMaps": "https://www.google.com/maps/search/?api=1&query=Puebla%2C+Pue.",
+  "ligaResenas": "https://anotado.ai/tickets/ejemplo/",
+  "paleta": "panaderia",
+  "mostrarCredito": true,
+  "urlPagina": "https://anotado.ai/pagina/ejemplo/",
+  "urlAnotado": "/pagina/",
+  "esEjemplo": true,
+  "productos": [
+    {
+      "nombre": "Concha recién horneada",
+      "precio": "12",
+      "nota": "Vainilla o chocolate. Media docena: $72."
+    },
+    {
+      "nombre": "Pastel de tres leches",
+      "precio": "280",
+      "nota": "Listo en mostrador para llevar, rinde 8 rebanadas."
+    },
+    {
+      "nombre": "Pastel por encargo",
+      "precio": "480",
+      "nota": "Pídelo por WhatsApp con un día de anticipación y aparta con abono."
+    }
+  ]
+}
